@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Résilience & Bien-être au Liban</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --ink: #0f0e17;
+  --cream: #fffcf5;
+  --warm: #f5e6c8;
+  --terracotta: #c4613a;
+  --sage: #5a8a6e;
+  --dusty-rose: #b87a7a;
+  --sky: #5b8db8;
+  --gold: #c9962a;
+  --muted: #8a8070;
+  --card: rgba(255,252,245,0.85);
+  --glass: rgba(255,252,245,0.6);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--ink);
+  color: var(--cream);
+  overflow-x: hidden;
+}
+
+/* ── PROGRESS BAR ── */
+#progress-bar {
+  position: fixed; top:0; left:0; height:3px;
+  background: linear-gradient(90deg, var(--terracotta), var(--gold));
+  z-index:1000; width:0%; transition: width 0.3s ease;
+}
+
+/* ── NAV DOTS ── */
+#nav-dots {
+  position: fixed; right: 20px; top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:10px; z-index:999;
+}
+.dot {
+  width:8px; height:8px; border-radius:50%;
+  background: rgba(255,252,245,0.25); cursor:pointer;
+  transition: all 0.3s; border: 1px solid rgba(255,252,245,0.2);
+}
+.dot.active { background: var(--terracotta); transform:scale(1.4); }
+.dot:hover { background: var(--gold); }
+
+/* ── SLIDE CONTAINER ── */
+.slide {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 60px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── SLIDE 1: COVER ── */
+#slide-1 {
+  background: var(--ink);
+  flex-direction: column;
+  text-align: center;
+}
+
+.grain-overlay {
+  position:absolute; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;
+}
+
+.cover-circle {
+  position:absolute;
+  border-radius:50%; opacity:0.07;
+  animation: pulse-slow 6s ease-in-out infinite;
+}
+@keyframes pulse-slow { 0%,100%{transform:scale(1)}50%{transform:scale(1.08)} }
+
+.cover-tag {
+  font-family: 'DM Mono', monospace; font-size:11px; letter-spacing:3px;
+  color: var(--terracotta); text-transform:uppercase;
+  border: 1px solid rgba(196,97,58,0.3); padding:6px 16px; border-radius:20px;
+  margin-bottom:32px; display:inline-block;
+  animation: fadeUp 0.8s ease both;
+}
+
+.cover-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(44px,7vw,80px); font-weight:900; line-height:1.05;
+  margin-bottom:12px;
+  animation: fadeUp 0.8s 0.15s ease both;
+}
+.cover-title em { font-style:italic; color: var(--terracotta); }
+
+.cover-arabic {
+  font-size:22px; color: rgba(255,252,245,0.45); margin-bottom:48px;
+  animation: fadeUp 0.8s 0.25s ease both;
+}
+
+.cover-stats {
+  display:flex; gap:32px; justify-content:center; flex-wrap:wrap;
+  animation: fadeUp 0.8s 0.4s ease both;
+}
+.cover-stat {
+  background: rgba(255,252,245,0.05); border:1px solid rgba(255,252,245,0.1);
+  border-radius:16px; padding:20px 32px; backdrop-filter:blur(8px);
+  transition: all 0.3s;
+}
+.cover-stat:hover { background: rgba(196,97,58,0.1); border-color:rgba(196,97,58,0.3); transform:translateY(-4px); }
+.stat-val { font-family:'Playfair Display',serif; font-size:42px; font-weight:700; color:var(--gold); display:block; }
+.stat-label { font-size:12px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
+
+.cover-scroll {
+  position:absolute; bottom:32px; left:50%; transform:translateX(-50%);
+  font-size:11px; color:var(--muted); letter-spacing:2px; text-transform:uppercase;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  animation: fadeUp 1s 0.8s ease both;
+}
+.scroll-arrow { width:1px; height:40px; background:linear-gradient(to bottom,var(--terracotta),transparent); }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(30px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ── SLIDE HEADER ── */
+.slide-header {
+  margin-bottom:40px;
+}
+.slide-num {
+  font-family:'DM Mono',monospace; font-size:11px; letter-spacing:3px;
+  color: var(--terracotta); text-transform:uppercase; margin-bottom:12px; display:block;
+}
+.slide-title {
+  font-family:'Playfair Display',serif; font-size:clamp(28px,4vw,48px);
+  font-weight:700; line-height:1.15;
+}
+.slide-title .accent { color:var(--terracotta); }
+.slide-subtitle {
+  font-size:14px; color:var(--muted); margin-top:8px; font-style:italic;
+  max-width:580px; line-height:1.6;
+}
+.slide-question {
+  display:inline-block; margin-top:14px;
+  background: rgba(196,97,58,0.1); border-left:3px solid var(--terracotta);
+  padding:10px 16px; border-radius:0 8px 8px 0;
+  font-size:13px; color:rgba(255,252,245,0.75); font-style:italic;
+  max-width:620px; line-height:1.5;
+}
+
+/* ── GRID LAYOUT ── */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:40px; width:100%; max-width:1100px; }
+.three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px; width:100%; max-width:1100px; }
+.full-col { width:100%; max-width:1100px; }
+
+/* ── CARDS ── */
+.card {
+  background: rgba(255,252,245,0.05);
+  border:1px solid rgba(255,252,245,0.1);
+  border-radius:20px; padding:28px;
+  backdrop-filter:blur(8px);
+  transition:all 0.3s;
+}
+.card:hover { background:rgba(255,252,245,0.08); transform:translateY(-3px); }
+.card-accent { border-left:4px solid var(--terracotta); }
+.card-sage { border-left:4px solid var(--sage); }
+.card-gold { border-left:4px solid var(--gold); }
+
+/* ── STAT CALLOUT ── */
+.big-stat { font-family:'Playfair Display',serif; font-size:64px; font-weight:900; line-height:1; }
+.big-stat.terra { color:var(--terracotta); }
+.big-stat.sage { color:var(--sage); }
+.big-stat.gold { color:var(--gold); }
+.stat-desc { font-size:14px; color:var(--muted); margin-top:8px; line-height:1.5; }
+
+/* ── CHART WRAPPERS ── */
+.chart-wrap { position:relative; }
+.chart-label {
+  font-size:12px; color:var(--muted); text-transform:uppercase;
+  letter-spacing:2px; margin-bottom:12px; font-family:'DM Mono',monospace;
+}
+
+/* ── BAR CHART (CSS) ── */
+.bar-list { display:flex; flex-direction:column; gap:14px; }
+.bar-item { display:flex; align-items:center; gap:12px; }
+.bar-name { font-size:13px; color:rgba(255,252,245,0.8); width:170px; flex-shrink:0; text-align:right; }
+.bar-track { flex:1; height:28px; background:rgba(255,252,245,0.06); border-radius:6px; overflow:hidden; position:relative; }
+.bar-fill {
+  height:100%; border-radius:6px; display:flex; align-items:center; justify-content:flex-end;
+  padding-right:10px; font-size:12px; font-weight:600; color:var(--cream);
+  width:0%; transition:width 1.2s cubic-bezier(.16,1,.3,1);
+}
+.bar-fill.animate { width:var(--target-width); }
+
+/* ── PILL TAGS ── */
+.pill {
+  display:inline-block; padding:5px 14px; border-radius:20px;
+  font-size:12px; font-weight:500; margin:4px;
+}
+.pill-terra { background:rgba(196,97,58,0.2); color:var(--terracotta); border:1px solid rgba(196,97,58,0.3); }
+.pill-sage { background:rgba(90,138,110,0.2); color:var(--sage); border:1px solid rgba(90,138,110,0.3); }
+.pill-gold { background:rgba(201,150,42,0.2); color:var(--gold); border:1px solid rgba(201,150,42,0.3); }
+.pill-sky { background:rgba(91,141,184,0.2); color:var(--sky); border:1px solid rgba(91,141,184,0.3); }
+.pill-rose { background:rgba(184,122,122,0.2); color:var(--dusty-rose); border:1px solid rgba(184,122,122,0.3); }
+
+/* ── QUOTE BLOCK ── */
+.quote-card {
+  background:rgba(255,252,245,0.04); border-radius:16px;
+  padding:22px 24px; border-left:3px solid var(--gold);
+  transition:all 0.3s; cursor:default;
+}
+.quote-card:hover { background:rgba(201,150,42,0.08); transform:translateX(4px); }
+.quote-text { font-family:'Playfair Display',serif; font-size:15px; font-style:italic; line-height:1.6; color:rgba(255,252,245,0.9); }
+.quote-text::before { content:'"'; color:var(--gold); font-size:28px; line-height:0; vertical-align:-10px; margin-right:4px; }
+.quote-text::after { content:'"'; color:var(--gold); font-size:28px; line-height:0; vertical-align:-10px; margin-left:4px; }
+.quote-meta { font-size:11px; color:var(--muted); margin-top:10px; font-family:'DM Mono',monospace; }
+
+/* ── PSYCH INSIGHT BOX ── */
+.psych-box {
+  background:linear-gradient(135deg, rgba(90,138,110,0.12), rgba(90,138,110,0.04));
+  border:1px solid rgba(90,138,110,0.25); border-radius:16px; padding:20px 24px;
+}
+.psych-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--sage); text-transform:uppercase; margin-bottom:8px; }
+.psych-text { font-size:13.5px; line-height:1.7; color:rgba(255,252,245,0.8); }
+
+/* ── DONUT LEGEND ── */
+.legend-list { display:flex; flex-direction:column; gap:12px; }
+.legend-item { display:flex; align-items:center; gap:12px; }
+.legend-dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; }
+.legend-label { font-size:13px; color:rgba(255,252,245,0.8); flex:1; }
+.legend-val { font-size:13px; font-weight:600; font-family:'Playfair Display',serif; }
+
+/* ── SAFETY METER ── */
+.safety-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.safety-card {
+  border-radius:14px; padding:20px;
+  display:flex; flex-direction:column; gap:8px;
+  transition:all 0.3s; cursor:default;
+}
+.safety-card:hover { transform:scale(1.03); }
+.safety-pct { font-family:'Playfair Display',serif; font-size:36px; font-weight:700; }
+.safety-name { font-size:13px; font-weight:500; }
+.safety-desc { font-size:11.5px; opacity:0.7; line-height:1.5; }
+
+/* ── TOOLS ICON GRID ── */
+.tool-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.tool-item {
+  background:rgba(255,252,245,0.05); border-radius:14px; padding:16px;
+  text-align:center; border:1px solid rgba(255,252,245,0.08);
+  transition:all 0.3s; cursor:default;
+}
+.tool-item:hover { background:rgba(255,252,245,0.1); transform:translateY(-4px); }
+.tool-icon { font-size:28px; margin-bottom:8px; display:block; }
+.tool-name { font-size:12px; font-weight:500; color:rgba(255,252,245,0.8); }
+.tool-count { font-family:'Playfair Display',serif; font-size:22px; color:var(--gold); font-weight:700; }
+
+/* ── SLIDE BACKGROUNDS ── */
+#slide-2 { background: radial-gradient(ellipse at 20% 50%, rgba(196,97,58,0.06) 0%, transparent 60%), var(--ink); }
+#slide-3 { background: radial-gradient(ellipse at 80% 20%, rgba(90,138,110,0.08) 0%, transparent 60%), var(--ink); }
+#slide-4 { background: radial-gradient(ellipse at 10% 80%, rgba(91,141,184,0.07) 0%, transparent 60%), var(--ink); }
+#slide-5 { background: radial-gradient(ellipse at 90% 60%, rgba(201,150,42,0.07) 0%, transparent 60%), var(--ink); }
+#slide-6 { background: radial-gradient(ellipse at 30% 30%, rgba(184,122,122,0.06) 0%, transparent 60%), var(--ink); }
+#slide-7 { background: radial-gradient(ellipse at 70% 70%, rgba(90,138,110,0.06) 0%, transparent 60%), var(--ink); }
+#slide-8 { background: radial-gradient(ellipse at 20% 40%, rgba(196,97,58,0.08) 0%, transparent 60%), var(--ink); }
+#slide-9 { background: radial-gradient(ellipse at 80% 30%, rgba(91,141,184,0.06) 0%, transparent 60%), var(--ink); }
+#slide-10 { background: radial-gradient(ellipse at 50% 80%, rgba(201,150,42,0.05) 0%, transparent 60%), var(--ink); }
+#slide-11 { background: var(--ink); }
+
+/* ── SLIDE INNER ── */
+.slide-inner { width:100%; max-width:1100px; z-index:1; }
+
+/* ── STAGGER ANIMATION ── */
+.reveal { opacity:0; transform:translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-delay-1 { transition-delay:0.1s; }
+.reveal-delay-2 { transition-delay:0.2s; }
+.reveal-delay-3 { transition-delay:0.3s; }
+.reveal-delay-4 { transition-delay:0.4s; }
+.reveal-delay-5 { transition-delay:0.5s; }
+
+/* ── CANVAS CHARTS ── */
+canvas { max-width:100%; }
+
+/* ── MINI DIVIDER ── */
+.divider { width:48px; height:3px; background:var(--terracotta); border-radius:2px; margin:16px 0; }
+
+/* ── INTERACTIVE TABS ── */
+.tab-bar { display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+.tab {
+  padding:8px 20px; border-radius:24px; font-size:13px; font-weight:500; cursor:pointer;
+  background:rgba(255,252,245,0.06); border:1px solid rgba(255,252,245,0.1);
+  color:rgba(255,252,245,0.6); transition:all 0.25s;
+}
+.tab.active { background:var(--terracotta); color:var(--cream); border-color:var(--terracotta); }
+.tab:hover:not(.active) { background:rgba(255,252,245,0.1); color:var(--cream); }
+.tab-panel { display:none; }
+.tab-panel.active { display:block; }
+
+/* ── KEY INSIGHT STRIP ── */
+.insight-strip {
+  background:linear-gradient(90deg, rgba(196,97,58,0.15), rgba(201,150,42,0.1));
+  border:1px solid rgba(196,97,58,0.2); border-radius:12px; padding:14px 20px;
+  font-size:13px; color:rgba(255,252,245,0.8); line-height:1.6; margin-top:20px;
+}
+.insight-strip strong { color:var(--gold); }
+
+/* ── CONCLUSION SLIDE ── */
+#slide-11 { flex-direction:column; }
+.conclusion-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; width:100%; max-width:1100px; margin-top:32px; }
+.conclusion-item {
+  background:rgba(255,252,245,0.04); border:1px solid rgba(255,252,245,0.08);
+  border-radius:16px; padding:24px; display:flex; gap:18px; align-items:flex-start;
+  transition:all 0.3s;
+}
+.conclusion-item:hover { background:rgba(255,252,245,0.07); transform:translateY(-3px); }
+.conclusion-num { font-family:'Playfair Display',serif; font-size:40px; font-weight:900; color:rgba(196,97,58,0.3); line-height:1; flex-shrink:0; width:44px; }
+.conclusion-text h4 { font-size:14px; font-weight:600; color:var(--gold); margin-bottom:6px; }
+.conclusion-text p { font-size:13px; color:var(--muted); line-height:1.6; }
+
+/* ── TOOLTIP ── */
+.tooltip-wrap { position:relative; display:inline-block; }
+.tooltip-wrap:hover .tooltip-box { opacity:1; transform:translateY(0); pointer-events:auto; }
+.tooltip-box {
+  position:absolute; bottom:calc(100% + 10px); left:50%; transform:translateX(-50%) translateY(8px);
+  background:rgba(15,14,23,0.95); border:1px solid rgba(255,252,245,0.15);
+  border-radius:10px; padding:12px 16px; width:220px;
+  font-size:12px; color:rgba(255,252,245,0.8); line-height:1.5;
+  opacity:0; transition:all 0.25s; pointer-events:none; z-index:100;
+  backdrop-filter:blur(10px);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .slide { padding:40px 24px; }
+  .two-col, .three-col, .conclusion-grid { grid-template-columns:1fr; }
+  .tool-grid { grid-template-columns:repeat(2,1fr); }
+  .safety-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<div id="nav-dots"></div>
+
+<!-- ══════════════════════════════════════════════
+     DIAPOSITIVE 1 — COUVERTURE
+══════════════════════════════════════════════ -->
+<section class="slide" id="slide-1">
+  <div class="grain-overlay"></div>
+  <div class="cover-circle" style="width:600px;height:600px;background:var(--terracotta);top:-200px;right:-100px;"></div>
+  <div class="cover-circle" style="width:400px;height:400px;background:var(--sage);bottom:-150px;left:-80px;animation-delay:2s;"></div>
+
+  <div class="cover-tag">Recherche en Psychologie · 2026</div>
+  <h1 class="cover-title">Résilience &amp; <em>Bien-être</em><br>au Liban</h1>
+  <p class="cover-arabic">الصمود وجودة الحياة في لبنان</p>
+
+  <div class="cover-stats">
+    <div class="cover-stat">
+      <span class="stat-val">83</span>
+      <span class="stat-label">Répondants</span>
+    </div>
+    <div class="cover-stat">
+      <span class="stat-val">3,08<small style="font-size:20px">/5</small></span>
+      <span class="stat-label">Score Santé Moy.</span>
+    </div>
+    <div class="cover-stat">
+      <span class="stat-val">7</span>
+      <span class="stat-label">Régions du Liban</span>
+    </div>
+    <div class="cover-stat">
+      <span class="stat-val">14</span>
+      <span class="stat-label">Questions</span>
+    </div>
+  </div>
+
+  <div class="cover-scroll">
+    <span>Faites défiler</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     DIAPOSITIVE 2 — QUI A RÉPONDU
+══════════════════════════════════════════════ -->
+<section class="slide" id="slide-2">
+  <div class="slide-inner">
+    <div class="slide-header reveal">
+      <span class="slide-num">01 / Participants</span>
+      <h2 class="slide-title">Qui a <span class="accent">Répondu ?</span></h2>
+      <p class="slide-subtitle">Comprendre l'échantillon — l'âge, la géographie et la situation de vie façonnent la manière dont la crise est vécue.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="reveal reveal-delay-1">
+        <p class="chart-label">Répartition par Âge</p>
+        <canvas id="chart-age" height="220"></canvas>
+        <div class="insight-strip" style="margin-top:16px">
+          <strong>54 %</strong> sont de jeunes adultes (18–24 ans) — une cohorte qui construit son identité dans un contexte de stress aigu. Le stade d'<em>intimité vs. isolement</em> d'Erikson croise directement la perturbation sociale causée par la guerre.
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-2">
+        <p class="chart-label">Lieu de Résidence</p>
+        <div class="bar-list" id="bar-location">
+          <div class="bar-item"><span class="bar-name">Mont-Liban</span><div class="bar-track"><div class="bar-fill" style="--target-width:86%;background:var(--terracotta)">43</div></div></div>
+          <div class="bar-item"><span class="bar-name">Beyrouth</span><div class="bar-track"><div class="bar-fill" style="--target-width:32%;background:var(--gold)">16</div></div></div>
+          <div class="bar-item"><span class="bar-name">Kesrouan-Jbeil</span><div class="bar-track"><div class="bar-fill" style="--target-width:16%;background:var(--sage)">8</div></div></div>
+          <div class="bar-item"><span class="bar-name">Liban-Nord</span><div class="bar-track"><div class="bar-fill" style="--target-width:8%;background:var(--sky)">4</div></div></div>
+          <div class="bar-item"><span class="bar-name">Békaa</span><div class="bar-track"><div class="bar-fill" style="--target-width:8%;background:var(--dusty-rose)">4</div></div></div>
+          <div class="bar-item"><span class="bar-name">Baalbek-Hermel</span><div class="bar-track"><div class="bar-fill" style="--target-width:8%;background:#7a90e0">4</div></div></div>
+          <div class="bar-item"><span class="bar-name">Liban-Sud</span><div class="bar-track"><div class="bar-fill" style="--target-width:6%;background:#a0c4b0">3</div></div></div>
+        </div>
+
+        <div class="card card-sage" style="margin-top:20px;padding:16px 20px">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Situation de vie</p>
+          <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <span class="pill pill-sage">🏠 90 % en famille</span>
+            <span class="pill pill-sky">👤 6 % seul(e)</span>
+            <span class="pill pill-rose">📦 2 % déplacé(e)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     DIAPOSITIVE 3 — SCORE DE SANTÉ GLOBAL
+══════════════════════════════════════════════ -->
+<section class="slide" id="slide-3">
+  <div class="slide-inner">
+    <div class="slide-header reveal">
+      <span class="slide-num">02 / Santé Globale</span>
+      <h2 class="slide-title">Comment les Gens <span class="accent">Se Sentent-ils ?</span></h2>
+      <div class="slide-question">❝ Sur une échelle de 1 à 5, comment évalueriez-vous votre santé physique et mentale globale depuis le début de la situation actuelle ? ❞</div>
+    </div>
+
+    <div class="two-col" style="align-items:start">
+      <div class="reveal reveal-delay-1">
+        <canvas id="chart-health" height="300"></canvas>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="reveal reveal-delay-2">
+          <div class="card" style="text-align:center;padding:32px">
+            <span class="big-stat terra">3,08</span>
+            <p class="stat-desc">Score de santé auto-évalué moyen sur 5 — légèrement au-dessus du point médian, indiquant un bien-être <strong style="color:var(--cream)">modéré mais visiblement fragilisé</strong>.</p>
+          </div>
+        </div>
+
+        <div class="reveal reveal-delay-3">
+          <div class="psych-box">
+            <p class="psych-label">🧠 Éclairage Psychologique</p>
+            <p class="psych-text">Un score moyen de 3,08 en contexte de conflit reflète ce que les chercheurs appellent le <strong style="color:var(--sage)">fonctionnement adaptatif face à l'adversité</strong> — ni épanouissement, ni effondrement. Cela s'inscrit dans la théorie de la croissance post-traumatique (PTG) (Tedeschi &amp; Calhoun, 1996), où une détresse modérée coexiste avec un fonctionnement maintenu.</p>
+          </div>
+        </div>
+
+        <div class="reveal reveal-delay-4">
+          <div class="card card-gold">
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">Répartition des Scores</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <span class="pill pill-rose">Score 1 → 5 pers.</span>
+              <span class="pill pill-terra">Score 2 → 9 pers.</span>
+              <span class="pill pill-gold">Score 3 → 49 pers.</span>
+              <span class="pill pill-sage">Score 4 → 18 pers.</span>
+              <span class="pill pill-sky">Score 5 → 3 pers.</span>
+            </div>
+            <p style="font-size:12px;color:var(--muted);margin-top:10px">59 % se regroupent au score 3 — signe caractéristique d'un <em>engourdissement psychologique</em> sous stress prolongé.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     DIAPOSITIVE 4 — DIMENSION LA PLUS ÉPROUVÉE
+══════════════════════════════════════════════ -->
+<section class="slide" id="slide-4">
+  <div class="slide-inner">
+    <div class="slide-header reveal">
+      <span class="slide-num">03 / Dimensions de Santé</span>
+      <h2 class="slide-title">Qu'est-ce qui <span class="accent">S'érode ?</span></h2>
+      <div class="slide-question">❝ Quelle dimension de votre santé vous semble actuellement la plus fragilisée ? ❞</div>
+      <p class="slide-subtitle">Sélections multiples autorisées — les répondants pouvaient cocher plusieurs dimensions.</p>
+    </div>
+
+    <div class="two-col" style="align-items:start">
+      <div class="reveal reveal-delay-1">
+        <canvas id="chart-dims" height="280"></canvas>
+        <div class="insight-strip">
+          La détresse <strong>mentale/cognitive</strong> a été signalée par 61 % des répondants — soit presque le double de toute autre catégorie. Cela pointe vers la rumination, l'hypervigilance et la surcharge cognitive comme charges dominantes.
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="reveal reveal-delay-2">
+          <div class="card card-accent">
+            <p style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Mental / Cognitif</p>
+            <span class="big-stat terra" style="font-size:48px">61 %</span>
+            <p class="stat-desc">Comprend les difficultés de concentration, les pensées intrusives et la fatigue décisionnelle. Le cortex préfrontal est sous charge chronique dans les environnements à haute menace.</p>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-3">
+          <div class="card card-sage">
+            <p style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Émotionnel</p>
+            <span class="big-stat sage" style="font-size:36px">30 %</span>
+            <p class="stat-desc">Dérégulation émotionnelle, deuil et anxiété. Co-survient souvent avec la détresse mentale — suggérant des réponses au stress comorbides.</p>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-4">
+          <div class="psych-box">
+            <p class="psych-label">🧠 Éclairage Psychologique</p>
+            <p class="psych-text">La hiérarchie mental ≫ émotionnel ≫ physique correspond au <strong style="color:var(--sage)">modèle d'évaluation du stress de Lazarus &amp; Folkman</strong> — l'évaluation cognitive de la menace précède et amplifie la réponse émotionnelle. La détresse sociale (19 %) suggère des schémas de retrait typiques de la <em>rupture du lien traumatique</em>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     DIAPOSITIVE 5 — CONFINEMENT & SÉCURITÉ
+══════════════════════════════════════════════ -->
+<section class="slide" id="slide-5">
+  <div class="slide-inner">
+    <div class="slide-header reveal">
+      <span class="slide-num">04 / Perception de la Sécurité</span>
+      <h2 class="slide-title">Le Foyer : <span class="accent">Refuge ou Prison ?</span></h2>
+      <div class="slide-question">❝ Comment le fait de rester à la maison (pour des raisons sécuritaires) a-t-il changé votre sentiment de sécurité ? ❞</div>
+    </div>
+
+    <div class="two-col" style="align-items:start">
+      <div class="reveal reveal-delay-1">
+        <div class="safety-grid">
+          <div class="safety-card tooltip-wrap" style="background:rgba(196,97,58,0.12);border:1px solid rgba(196,97,58,0.25)">
+            <span class="safety-pct" style="color:var(--terracotta)">25 %</span>
+            <span class="safety-name">Enfermé(e) / Anxieux(-se)</span>
+            <span class="safety-desc">Le domicile amplifie l'anxiété plutôt que de la contenir</span>
+            <div class="tooltip-box">En psychologie, cela s'aligne avec l'<strong>anxiété d'attachement réactif</strong> — la personne ne trouve pas de signaux de sécurité dans un espace familier.</div>
+          </div>
+          <div class="safety-card tooltip-wrap" style="background:rgba(90,138,110,0.12);border:1px solid rgba(90,138,110,0.25)">
+            <span class="safety-pct" style="color:var(--sage)">24 %</span>
+            <span class="safety-name">Plus en Sécurité</span>
+            <span class="safety-desc">Le domicile offre un véritable ancrage psychologique</span>
+            <div class="tooltip-box">Conforme à la <strong>théorie de la base sécure</strong> de Bowlby — les environnements familiers peuvent activer la sécurité d'attachement même en période de menace.</div>
+          </div>
+          <div class="safety-card tooltip-wrap" style="background:rgba(201,150,42,0.12);border:1px solid rgba(201,150,42,0.25)">
+            <span class="safety-pct" style="color:var(--gold)">34 %</span>
+            <span class="safety-name">Selon les Jours</span>
+            <span class="safety-desc">La perception de sécurité fluctue selon les événements extérieurs</span>
+            <div class="tooltip-box">Cette variabilité est un marqueur d'<strong>hypervigilance</strong> — le système nerveux s'étalonne moment par moment plutôt qu'à partir d'une base stable.</div>
+          </div>
+          <div class="safety-card tooltip-wrap" style="background:rgba(138,128,112,0.12);border:1px solid rgba(138,128,112,0.25)">
+            <span class="safety-pct" style="color:var(--muted)">17 %</span>
+            <span class="safety-name">Pas de Changement</span>
+            <span class="safety-desc">Le confinement n'a eu aucun effet notable sur la sécurité</span>
+            <div class="tooltip-box">Peut refléter un <strong>détachement psychologique</strong> ou une habituation préalable à l'insécurité — une adaptation connue dans les zones de conflit chronique.</div>
+          </div>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-top:10px;font-style:italic">💡 Survolez chaque carte pour l'interprétation psychologique</p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="reveal reveal-delay-2">
+          <canvas id="chart-safety" height="240"></canvas>
+        </div>
+        <div class="reveal reveal-delay-3">
+          <div class="psych-box">
+            <p class="psych-label">🧠 Éclairage Psychologique</p>
+            <p class="psych-text">Le groupe le plus important (34 %) vit une sécurité fluctuante — signe classique de <strong style="color:var(--sage)">dérégulation chronique du stress</strong>. Le système nerveux ne peut pas se stabiliser dans un état de menace ou de sécurité constant. Cela est associé à une variabilité élevée du cortisol et à des perturbations du sommeil dans la littérature sur le trauma (van der Kolk, 2014).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     DIAPOSITIVE 6 — OUTILS DE RÉSISTANCE
+══════════════════════════════════════════════ -->
+<section class="slide" id="slide-6">
+  <div class="slide-inner">
+    <div class="slide-header reveal">
+      <span class="slide-num">05 / Stratégies d'Adaptation</span>
+      <h2 class="slide-title">Outils de <span class="accent">Résistance</span></h2>
+      <div class="slide-question">❝ Quels sont vos principaux outils pour rester sain(e) d'esprit ? ❞</div>
+      <p class="slide-subtitle">Cliquez sur une catégorie pour voir sa classification psychologique.</p>
+    </div>
+
+    <div class="tab-bar reveal reveal-delay-1" id="tools-tabs">
+      <div class="tab active" data-tab="all">Toutes les Stratégies</div>
+      <div class="tab" data-tab="problem">Centrées sur le Problème</div>
+      <div class="tab" data-tab="emotion">Centrées sur l'Émotion</div>
+      <div class="tab" data-tab="meaning">Construction du Sens</div>
+    </div>
+
+    <div class="tab-panel active" id="tab-all">
+      <div class="tool-grid">
+        <div class="tool-item reveal reveal-delay-1"><span class="tool-icon">📚</span><div class="tool-count">42</div><div class="tool-name">Études / Travail</div></div>
+        <div class="tool-item reveal reveal-delay-1"><span class="tool-icon">👥</span><div class="tool-count">40</div><div class="tool-name">Socialisation</div></div>
+        <div class="tool-item reveal reveal-delay-2"><span class="tool-icon">🤲</span><div class="tool-count">35</div><div class="tool-name">Prière / Spiritualité</div></div>
+        <div class="tool-item reveal reveal-delay-2"><span class="tool-icon">😂</span><div class="tool-count">30</div><div class="tool-name">Humour / Satire</div></div>
+        <div class="tool-item reveal reveal-delay-3"><span class="tool-icon">🏃</span><div class="tool-count">22</div><div class="tool-name">Activité Physique</div></div>
+        <div class="tool-item reveal reveal-delay-3"><span class="tool-icon">🎨</span><div class="tool-count">20</div><div class="tool-name">Art / Écriture</div></div>
+        <div class="tool-item reveal reveal-delay-4"><span class="tool-icon">🗓️</span><div class="tool-count">20</div><div class="tool-name">Routine Quotidienne</div></div>
+        <div class="tool-item reveal reveal-delay-4"><span class="tool-icon">📰</span><div class="tool-count">18</div><div class="tool-name">Suivi de l'Actualité</div></div>
+        <div class="tool-item reveal reveal-delay-5"><span class="tool-icon">🔇</span><div class="tool-count">17</div><div class="tool-name">Se Déconnecter</div></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-problem">
+      <div class="two-col" style="align-items:start">
+        <div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px">L'adaptation centrée sur le problème s'attaque directement au facteur de stress — rester occupé, rester informé, maintenir un sentiment de contrôle.</p>
+          <div class="tool-grid" style="grid-template-columns:1fr 1fr">
+            <div class="tool-item"><span class="tool-icon">📚</span><div class="tool-count">42</div><div class="tool-name">Études / Travail</div></div>
+            <div class="tool-item"><span class="tool-icon">🗓️</span><div class="tool-count">20</div><div class="tool-name">Routine Quotidienne</div></div>
+            <div class="tool-item"><span class="tool-icon">📰</span><div class="tool-count">18</div><div class="tool-name">Suivi de l'Actualité</div></div>
+            <div class="tool-item"><span class="tool-icon">🏃</span><div class="tool-count">22</div><div class="tool-name">Activité Physique</div></div>
+          </div>
+        </div>
+        <div class="psych-box">
+          <p class="psych-label">🧠 Éclairage Psychologique</p>
+          <p class="psych-text">Le travail et la routine (total n=62) sont les stratégies les plus utilisées. Dans <strong style="color:var(--sage)">Folkman &amp; Lazarus (1988)</strong>, l'adaptation centrée sur le problème est la plus efficace lorsque les facteurs de stress sont contrôlables. Ici, rester occupé remplit une double fonction : combler l'espace cognitif en réduisant la rumination, et préserver un sentiment d'agentivité — essentiel pour l'auto-efficacité sous menace.<br><br>Note : le « suivi de l'actualité » est paradoxal — il peut sembler un contrôle actif mais approfondit souvent l'anxiété (voir Diapo 07).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-emotion">
+      <div class="two-col" style="align-items:start">
+        <div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px">L'adaptation centrée sur l'émotion régule l'expérience émotionnelle du facteur de stress plutôt que le facteur lui-même.</p>
+          <div class="tool-grid" style="grid-template-columns:1fr 1fr">
+            <div class="tool-item"><span class="tool-icon">👥</span><div class="tool-count">40</div><div class="tool-name">Socialisation</div></div>
+            <div class="tool-item"><span class="tool-icon">😂</span><div class="tool-count">30</div><div class="tool-name">Humour / Satire</div></div>
+            <div class="tool-item"><span class="tool-icon">🎨</span><div class="tool-count">20</div><div class="tool-name">Art / Écriture</div></div>
+            <div class="tool-item"><span class="tool-icon">🔇</span><div class="tool-count">17</div><div class="tool-name">Se Déconnecter</div></div>
+          </div>
+        </div>
+        <div class="psych-box">
+          <p class="psych-label">🧠 Éclairage Psychologique</p>
+          <p class="psych-text">L'humour (n=30) est un mécanisme de défense particulièrement sophistiqué — classé comme <strong style="color:var(--sage)">mécanisme de défense mature</strong> (Vaillant, 1992) aux côtés de la sublimation et de l'altruisme. L'humour noir libanais en temps de guerre est bien documenté comme mécanisme de résilience culturelle. L'art et l'écriture (n=20) activent le traitement expressif — conforme aux travaux de Pennebaker (1997) sur la <em>divulgation écrite</em> réduisant le fardeau traumatique. Se déconnecter (n=17) reflète l'évitement, qui est adaptatif à court terme mais inadapté s'il se prolonge.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-meaning">
+      <div class="two-col" style="align-items:start">
+        <div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px">L'adaptation par la construction du sens transforme la souffrance en récit cohérent — spirituel, existentiel ou philosophique.</p>
+          <div class="tool-grid" style="grid-template-columns:1fr 1fr">
+            <div class="tool-item"><span class="tool-icon">🤲</span><div class="tool-count">35</div><div class="tool-name">Prière / Spiritualité</div></div>
+          </div>
+        </div>
+        <div class="psych-box">
+          <p class="psych-label">🧠 Éclairage Psychologique</p>
+          <p class="psych-text">La prière et la spiritualité (n=35) se classent en 3ème position — un résultat notable pour un échantillon majoritairement jeune. Dans la <strong style="color:var(--sage)">logothérapie</strong> de Viktor Frankl, la construction du sens est le mécanisme de résilience d'ordre supérieur. Des recherches sur les populations libanaises montrent spécifiquement que la religiosité constitue un tampon significatif contre l'ESPT (Karam et al., 2014). La spiritualité peut ici servir à la fois de recadrage cognitif (« c'est la volonté de Dieu ») et d'ancrage social (prière communautaire).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     DIAPOSITIVE 7 — CHARGE NUMÉRIQUE
+══════════════════════════════════════════════ -->
+<section class="slide" id="slide-7">
+  <div class="slide-inner">
+    <div class="slide-header reveal">
+      <span class="slide-num">06 / Comportement Numérique</span>
+      <h2 class="slide-title">Gérer la <span class="accent">Charge Numérique</span></h2>
+      <div class="slide-question">❝ Comment gérez-vous les alertes d'actualité et les réseaux sociaux ? ❞</div>
+    </div>
+
+    <div class="two-col" style="align-items:center">
+      <div class="reveal reveal-delay-1">
+        <canvas id="chart-digital" height="300"></canvas>
+        <div class="legend-list" style="margin-top:20px">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--sage)"></div><span class="legend-label">Seulement quand j'entends quelque chose</span><span class="legend-val" style="color:var(--sage)">45 %</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#c0392b"></div><span class="legend-label">Vérification constante</span><span class="legend-val" style="color:#c0392b">30 %</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div><span class="legend-label">Consultations planifiées</span><span class="legend-val" style="color:var(--gold)">18 %</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--muted)"></div><span class="legend-label">Évitement total</span><span class="legend-val" style="color:var(--muted)">6 %</span></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="reveal reveal-delay-2">
+          <div class="card card-accent">
+            <p style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Les 30 % en Vérification Constante</p>
+            <p style="font-size:13.5px;line-height:1.6;color:rgba(255,252,245,0.85)">Un répondant sur trois signale une surveillance constante de l'actualité — un comportement lié à une élévation du cortisol, aux troubles du sommeil et à ce que les chercheurs appellent <strong style="color:var(--terracotta)">l'« anxiété du doomscrolling »</strong> (Sharma &amp; Grieve, 2023).</p>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-3">
+          <div class="card card-sage">
+            <p style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">La Majorité Réactive (45 %)</p>
+            <p style="font-size:13.5px;line-height:1.6;color:rgba(255,252,245,0.85)">Consulter l'actualité seulement « quand on entend quelque chose » suggère une <strong style="color:var(--sage)">vigilance déclenchée par la proximité</strong> — pas passive, mais pas hyperactivée non plus. Il s'agit sans doute du comportement numérique le plus adaptatif en contexte de conflit.</p>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-4">
+          <div class="psych-box">
+            <p class="psych-label">🧠 Éclairage Psychologique</p>
+            <p class="psych-text">La consultation planifiée (18 %) s'inscrit dans le <strong style="color:var(--sage)">contrôle des stimuli</strong> — une technique cognitivo-comportementale pour gérer l'anxiété. Seulement 6 % pratiquent l'évitement total, qui, bien qu'adaptatif à court terme, peut produire une distorsion de la réalité et une anxiété accrue lors de la réexposition.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     DIAPOSITIVE 8 — MICRO-HABITUDES
+══════════════════════════════════════════════ -->
+<section class="slide" id="slide-8">
+  <div class="slide-inner">
+    <div class="slide-header reveal">
+      <span class="slide-num">07 / Micro-Habitudes</span>
+      <h2 class="slide-title">Rituels qui <span class="accent">Restaurent</span></h2>
+      <div class="slide-question">❝ Décrivez une micro-habitude ou un rituel qui vous aide à vous sentir vous-même, même pour quelques minutes. ❞</div>
+      <p class="slide-subtitle">Une question ouverte — les répondants ont décrit de petits actes spécifiques de récupération de soi.</p>
+    </div>
+
+    <div class="two-col" style="align-items:start;margin-top:8px">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="reveal reveal-delay-1 quote-card"><span class="quote-text">Tenir un journal m'a récemment aidé à garder une trace du temps et à mieux comprendre mes émotions.</span><p class="quote-meta">— Mont-Liban, 25–34 ans</p></div>
+        <div class="reveal reveal-delay-2 quote-card"><span class="quote-text">La musique avec de la danse.</span><p class="quote-meta">— Mont-Liban, 18–24 ans</p></div>
+        <div class="reveal reveal-delay-3 quote-card"><span class="quote-text">Nourrir mes chats.</span><p class="quote-meta">— Mont-Liban, 18–24 ans</p></div>
+        <div class="reveal reveal-delay-4 quote-card"><span class="quote-text">Le crochet et le journal intime.</span><p class="quote-meta">— Mont-Liban, 18–24 ans</p></div>
+        <div class="reveal reveal-delay-5 quote-card"><span class="quote-text">Me doucher à 5h du matin.</span><p class="quote-meta">— Beyrouth, 18–24 ans, seul(e)</p></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="reveal reveal-delay-2">
+          <div class="psych-box">
+            <p class="psych-label">🧠 Éclairage Psychologique — Micro-Habitudes</p>
+            <p class="psych-text">Ces réponses révèlent ce que <strong style="color:var(--sage)">James Clear (Atomic Habits, 2018)</strong> appelle les « habitudes fondées sur l'identité » — des actes qui affirment qui est la personne, indépendamment du chaos extérieur. En termes de psychologie du trauma, ces micro-rituels activent le <em>système nerveux parasympathique</em> par ancrage sensoriel (toucher, rythme, routine), restaurant un sentiment de soi incarné.</p>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-3">
+          <div class="card card-gold">
+            <p style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Thèmes Identifiés</p>
+            <div>
+              <span class="pill pill-terra">🐾 Compagnie animale</span>
+              <span class="pill pill-sage">📖 Écriture expressive</span>
+              <span class="pill pill-gold">🎵 Musique &amp; mouvement</span>
+              <span class="pill pill-sky">🧘 Rituels solitaires</span>
+              <span class="pill pill-rose">🧶 Artisanat tactile</span>
+              <span class="pill pill-terra">🚶 Marche en nature</span>
+              <span class="pill pill-sage">🙏 Prière spontanée</span>
+              <span class="pill pill-sky">🎮 Jeux vidéo</span>
+            </div>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-4">
+          <div class="card card-sage">
+            <p style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Pourquoi « Micro » ?</p>
+            <p style="font-size:13px;color:rgba(255,252,245,0.8);line-height:1.6">Les petits actes requièrent peu de fonctions exécutives — important quand le cortex préfrontal est épuisé par le stress. Ils offrent de la <strong style="color:var(--sage)">prévisibilité</strong>, antidote puissant au chaos de la guerre (Bonanno, 2004).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     DIAPOSITIVE 9 — DYNAMIQUES SOCIALES
+══════════════════════════════════════════════ -->
+<section class="slide" id="slide-9">
+  <div class="slide-inner">
+    <div class="slide-header reveal">
+      <span class="slide-num">08 / Dynamiques Sociales</span>
+      <h2 class="slide-title">Le Lien <span class="accent">Sous Pression</span></h2>
+      <p class="slide-subtitle">Deux questions ont sondé la dimension sociale : comment la communication a évolué, et quel effet a l'appartenance à un groupe.</p>
+    </div>
+
+    <div class="two-col" style="align-items:start">
+      <div>
+        <div class="reveal reveal-delay-1">
+          <p class="chart-label">Évolution de la Communication dans le Cercle Proche</p>
+          <canvas id="chart-comm" height="240"></canvas>
+          <div class="slide-question" style="margin-top:14px">❝ Dans votre cercle immédiat, comment la communication a-t-elle évolué ? ❞</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="reveal reveal-delay-2">
+          <p class="chart-label">Effet de l'Appartenance à un Groupe</p>
+          <canvas id="chart-group" height="240"></canvas>
+          <div class="slide-question" style="margin-top:14px">❝ Faire partie d'un groupe vous fait-il vous sentir : plus fort / plus anxieux / sans différence ? ❞</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:24px">
+      <div class="reveal reveal-delay-3">
+        <div class="psych-box">
+          <p class="psych-label">🧠 Évolution de la Communication</p>
+          <p class="psych-text">37 % rapportent une plus grande solidarité, 10 % davantage de tensions. Ce clivage reflète la double nature de la communication en temps de crise — elle peut approfondir les liens d'attachement (médiés par l'ocytocine) ou amplifier les conflits quand les ressources collectives semblent rares (<strong style="color:var(--sage)">théorie du conflit induit par la pénurie</strong>). 44 % ne signalent aucun changement, reflétant peut-être des schémas relationnels préexistants.</p>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-4">
+        <div class="psych-box">
+          <p class="psych-label">🧠 Effet de Groupe</p>
+          <p class="psych-text">42 % se sentent plus forts ou moins seuls — conforme à la <strong style="color:var(--sage)">théorie de l'identité sociale</strong> (Tajfel &amp; Turner, 1979) : l'appartenance au groupe tampon l'évaluation individuelle de la menace. 16 % se sentent plus anxieux en groupe — potentiellement causé par l'<em>amplification collective du trauma</em>, où la détresse partagée s'additionne plutôt qu'elle ne se dilue.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     DIAPOSITIVE 10 — SUFFISANCE & FORCE INTÉRIEURE
+══════════════════════════════════════════════ -->
+<section class="slide" id="slide-10">
+  <div class="slide-inner">
+    <div class="slide-header reveal">
+      <span class="slide-num">09 / Évaluation de la Résilience</span>
+      <h2 class="slide-title">Est-ce <span class="accent">Suffisant ?</span></h2>
+      <div class="slide-question">❝ Estimez-vous que vos habitudes actuelles sont suffisantes pour gérer le stress à long terme ? ❞</div>
+    </div>
+
+    <div class="two-col" style="align-items:start">
+      <div class="reveal reveal-delay-1">
+        <canvas id="chart-habits" height="280"></canvas>
+        <div class="insight-strip" style="margin-top:16px">
+          Seulement <strong>28 %</strong> se sentent pleinement préparés. 55 % estiment être seulement partiellement équipés. Cela suggère une population consciente de sa propre fragilité — une réponse psychologiquement sophistiquée.
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="reveal reveal-delay-2">
+          <p class="chart-label" style="margin-bottom:16px">Mots Utilisés pour Décrire la Force Intérieure</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <span class="pill pill-gold" style="font-size:16px;padding:8px 18px">Résilient(e)</span>
+            <span class="pill pill-sage" style="font-size:14px">Mode survie</span>
+            <span class="pill pill-terra" style="font-size:13px">Fragile</span>
+            <span class="pill pill-sky" style="font-size:18px;padding:9px 22px">Force</span>
+            <span class="pill pill-rose" style="font-size:12px">Ébranlé(e)</span>
+            <span class="pill pill-gold" style="font-size:15px">Patience (الصبر)</span>
+            <span class="pill pill-sage" style="font-size:13px">En évolution</span>
+            <span class="pill pill-terra" style="font-size:17px;padding:8px 20px">Dignité (الكرامة)</span>
+            <span class="pill pill-sky" style="font-size:12px">Équilibré(e)</span>
+            <span class="pill pill-rose" style="font-size:14px">Montagne (جبل)</span>
+            <span class="pill pill-gold" style="font-size:13px">Fatigué(e)</span>
+            <span class="pill pill-sage" style="font-size:16px">Plein(e) d'espoir</span>
+            <span class="pill pill-terra" style="font-size:12px">Froid(e)</span>
+            <span class="pill pill-sky" style="font-size:19px;padding:9px 22px">صامد (Debout)</span>
+            <span class="pill pill-gold" style="font-size:12px">Carpe diem</span>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-3">
+          <div class="psych-box">
+            <p class="psych-label">🧠 Éclairage Psychologique</p>
+            <p class="psych-text">La coexistence de « fragile » et « résilient(e) » dans le même échantillon reflète un <strong style="color:var(--sage)">fonctionnement dialectique</strong> — la capacité à tenir des vérités contradictoires simultanément. C'est une caractéristique du <em>développement psychologique mature</em> (cadre DBT, Linehan, 1993). La prévalence des mots arabes (صبر، كرامة، صامد) pointe vers des construits de résilience culturellement spécifiques que les échelles occidentales ne parviennent souvent pas à saisir.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     DIAPOSITIVE 11 — CONCLUSION
+══════════════════════════════════════════════ -->
+<section class="slide" id="slide-11">
+  <div style="width:100%;max-width:1100px;z-index:1">
+    <div class="reveal" style="text-align:center;margin-bottom:12px">
+      <span class="slide-num" style="display:inline-block">Résultats Clés</span>
+      <h2 class="slide-title">Ce que les Données <span class="accent">Nous Disent</span></h2>
+      <p class="slide-subtitle" style="margin:8px auto 0">Cinq conclusions psychologiques tirées de 83 voix au Liban en temps de conflit.</p>
+    </div>
+
+    <div class="conclusion-grid reveal reveal-delay-1">
+      <div class="conclusion-item">
+        <div class="conclusion-num">01</div>
+        <div class="conclusion-text">
+          <h4>La Santé Mentale Porte la Charge la Plus Lourde</h4>
+          <p>61 % signalent la détresse cognitive/mentale comme principale. Cela pointe vers un système d'évaluation de la menace hyperactivé — conséquence prévisible mais grave d'un stress prolongé et imprévisible.</p>
+        </div>
+      </div>
+      <div class="conclusion-item">
+        <div class="conclusion-num">02</div>
+        <div class="conclusion-text">
+          <h4>La Plupart des Gens S'adaptent Partiellement</h4>
+          <p>55 % ne se sentent qu'en partie préparés pour le long terme. Ce n'est pas un échec — c'est une auto-évaluation précise d'une population sous une pression extraordinaire, révélant une conscience psychologique de soi.</p>
+        </div>
+      </div>
+      <div class="conclusion-item">
+        <div class="conclusion-num">03</div>
+        <div class="conclusion-text">
+          <h4>Communauté, Humour &amp; Spiritualité comme Piliers</h4>
+          <p>Ces trois stratégies dominent la boîte à outils d'adaptation et s'inscrivent toutes dans des cadres de résilience établis — soutien social, défenses matures et construction du sens.</p>
+        </div>
+      </div>
+      <div class="conclusion-item">
+        <div class="conclusion-num">04</div>
+        <div class="conclusion-text">
+          <h4>La Crise a Renforcé les Liens pour Beaucoup</h4>
+          <p>37 % rapportent des relations plus proches — le trauma comme catalyseur social. Mais 10 % rapportent davantage de tensions, soulignant l'hétérogénéité des réponses à la crise au sein d'une même communauté.</p>
+        </div>
+      </div>
+      <div class="conclusion-item">
+        <div class="conclusion-num">05</div>
+        <div class="conclusion-text">
+          <h4>La Sécurité est Fluctuante, pas Fixe</h4>
+          <p>Le groupe le plus important (34 %) vit une variabilité quotidienne du sentiment de sécurité — marqueur clinique d'hypervigilance et de réponse au stress dérégulée qui mérite attention dans les interventions de santé mentale.</p>
+        </div>
+      </div>
+      <div class="conclusion-item" style="background:rgba(196,97,58,0.08);border-color:rgba(196,97,58,0.2)">
+        <div class="conclusion-num" style="color:rgba(196,97,58,0.5)">✦</div>
+        <div class="conclusion-text">
+          <h4 style="color:var(--terracotta)">Note Méthodologique</h4>
+          <p>Il s'agit d'un échantillon de convenance de 83 répondants — les résultats sont exploratoires et non généralisables. Les construits culturellement situés (كرامة، صبر) soulignent le besoin d'outils de mesure culturellement adaptés, au-delà des échelles occidentales.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-2" style="text-align:center;margin-top:28px">
+      <p style="font-size:12px;color:var(--muted);font-style:italic">Enquête menée mars–avril 2026 · Résilience &amp; Bien-être au Liban</p>
+    </div>
+  </div>
+</section>
+
+<script>
+// ── INTERSECTION OBSERVER FOR REVEALS ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      e.target.classList.add('visible');
+      e.target.querySelectorAll('.bar-fill').forEach(b => b.classList.add('animate'));
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal, .bar-fill').forEach(el => observer.observe(el));
+
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      document.querySelectorAll('#bar-location .bar-fill').forEach(b => b.classList.add('animate'));
+    }
+  });
+}, { threshold: 0.3 });
+const barList = document.getElementById('bar-location');
+if(barList) barObserver.observe(barList);
+
+// ── NAV DOTS ──
+const slides = document.querySelectorAll('.slide');
+const dotsContainer = document.getElementById('nav-dots');
+slides.forEach((_, i) => {
+  const dot = document.createElement('div');
+  dot.className = 'dot' + (i===0?' active':'');
+  dot.title = 'Diapositive '+(i+1);
+  dot.onclick = () => slides[i].scrollIntoView({behavior:'smooth'});
+  dotsContainer.appendChild(dot);
+});
+
+const dots = document.querySelectorAll('.dot');
+const progressBar = document.getElementById('progress-bar');
+
+const slideObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting && e.intersectionRatio > 0.5) {
+      const idx = Array.from(slides).indexOf(e.target);
+      dots.forEach((d,i) => d.classList.toggle('active', i===idx));
+      progressBar.style.width = ((idx+1)/slides.length*100)+'%';
+    }
+  });
+}, { threshold: 0.5 });
+slides.forEach(s => slideObserver.observe(s));
+
+// ── TABS ──
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const panelId = 'tab-'+tab.dataset.tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    const panel = document.getElementById(panelId);
+    if(panel) panel.classList.add('active');
+  });
+});
+
+// ── CHART.JS DEFAULTS ──
+Chart.defaults.color = 'rgba(255,252,245,0.55)';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 12;
+
+const C = {
+  terra: '#c4613a', sage: '#5a8a6e', gold: '#c9962a',
+  sky: '#5b8db8', rose: '#b87a7a', muted: 'rgba(138,128,112,0.8)',
+  purple: '#7a90e0', red: '#c0392b',
+};
+
+new Chart(document.getElementById('chart-age'), {
+  type: 'bar',
+  data: {
+    labels: ['18–24', '25–34', '35–44', '45+'],
+    datasets: [{ data: [45,14,5,19], backgroundColor: [C.terra, C.gold, C.sage, C.sky], borderRadius: 8, borderSkipped: false }]
+  },
+  options: {
+    responsive:true, plugins:{legend:{display:false}, tooltip:{callbacks:{label: c => ' '+c.parsed.y+' répondants'}}},
+    scales: {
+      x:{grid:{display:false}, border:{display:false}},
+      y:{grid:{color:'rgba(255,252,245,0.06)'}, border:{display:false}, ticks:{stepSize:10}}
+    },
+    animation:{duration:1200, easing:'easeOutQuart'}
+  }
+});
+
+new Chart(document.getElementById('chart-health'), {
+  type: 'bar',
+  data: {
+    labels: ['Score 1\n(Très faible)', 'Score 2', 'Score 3\n(Modéré)', 'Score 4', 'Score 5\n(Excellent)'],
+    datasets: [{ data: [4,9,49,18,3], backgroundColor: [C.red, C.terra, C.sage, '#2ecc71', '#27ae60'], borderRadius: 8, borderSkipped: false }]
+  },
+  options: {
+    responsive:true, plugins:{legend:{display:false}, tooltip:{callbacks:{label: c => ' '+c.parsed.y+' répondants'}}},
+    scales: {
+      x:{grid:{display:false}, border:{display:false}},
+      y:{grid:{color:'rgba(255,252,245,0.06)'}, border:{display:false}}
+    },
+    animation:{duration:1400}
+  }
+});
+
+new Chart(document.getElementById('chart-dims'), {
+  type: 'bar',
+  data: {
+    labels: ['Mental /\nCognitif', 'Émotionnel', 'Physique', 'Social'],
+    datasets: [{ data: [51,25,23,16], backgroundColor: [C.terra, C.rose, C.gold, C.sky], borderRadius: 8, borderSkipped: false }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive:true, plugins:{legend:{display:false}},
+    scales: {
+      x:{grid:{color:'rgba(255,252,245,0.06)'}, border:{display:false}},
+      y:{grid:{display:false}, border:{display:false}}
+    },
+    animation:{duration:1200}
+  }
+});
+
+new Chart(document.getElementById('chart-safety'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Selon les jours','Enfermé/Anxieux','Plus en sécurité','Pas de changement'],
+    datasets: [{ data: [28,21,20,14], backgroundColor: [C.gold, C.red, C.sage, C.muted], borderWidth:0, hoverOffset: 8 }]
+  },
+  options: {
+    cutout:'62%', responsive:true,
+    plugins:{legend:{display:false}, tooltip:{callbacks:{label: c => ' '+c.parsed+' répondants'}}},
+    animation:{duration:1400, animateRotate:true}
+  }
+});
+
+new Chart(document.getElementById('chart-digital'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Réactif (si j\'entends)','Constant','Planifié','Évitement total'],
+    datasets: [{ data: [37,25,15,5], backgroundColor: [C.sage, C.red, C.gold, C.muted], borderWidth:0, hoverOffset: 8 }]
+  },
+  options: {
+    cutout:'60%', responsive:true,
+    plugins:{legend:{display:false}},
+    animation:{duration:1400}
+  }
+});
+
+new Chart(document.getElementById('chart-comm'), {
+  type: 'bar',
+  data: {
+    labels: ['Pas de changement','Plus de solidarité','Évite de parler','Plus de tensions'],
+    datasets: [{ data: [36,30,8,7], backgroundColor: [C.muted, C.sage, C.gold, C.red], borderRadius: 6, borderSkipped: false }]
+  },
+  options: {
+    responsive:true, plugins:{legend:{display:false}},
+    scales: {
+      x:{grid:{display:false}, border:{display:false}, ticks:{font:{size:11}}},
+      y:{grid:{color:'rgba(255,252,245,0.06)'}, border:{display:false}}
+    },
+    animation:{duration:1200}
+  }
+});
+
+new Chart(document.getElementById('chart-group'), {
+  type: 'bar',
+  data: {
+    labels: ['Plus fort / Moins seul','Pas de différence','Plus anxieux'],
+    datasets: [{ data: [35,35,13], backgroundColor: [C.sage, C.muted, C.red], borderRadius: 6, borderSkipped: false }]
+  },
+  options: {
+    responsive:true, plugins:{legend:{display:false}},
+    scales: {
+      x:{grid:{display:false}, border:{display:false}, ticks:{font:{size:11}}},
+      y:{grid:{color:'rgba(255,252,245,0.06)'}, border:{display:false}}
+    },
+    animation:{duration:1200}
+  }
+});
+
+new Chart(document.getElementById('chart-habits'), {
+  type: 'pie',
+  data: {
+    labels: ['Partiellement suffisant','Oui – Suffisant','Non – Insuffisant'],
+    datasets: [{ data: [46,23,14], backgroundColor: [C.gold, C.sage, C.red], borderWidth:0, hoverOffset:8 }]
+  },
+  options: {
+    responsive:true,
+    plugins:{
+      legend:{ position:'bottom', labels:{ padding:16, font:{size:12} } },
+      tooltip:{callbacks:{label: c => ' '+c.parsed+' répondants ('+Math.round(c.parsed/83*100)+'%)'}}
+    },
+    animation:{duration:1400}
+  }
+});
+</script>
+</body>
+</html>
